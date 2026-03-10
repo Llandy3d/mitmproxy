@@ -246,4 +246,17 @@ class Options(optmanager.OptManager):
             """,
         )
 
+        self.add_option(
+            "happy_eyeballs",
+            bool,
+            True,
+            """
+            Enable the Happy Eyeballs algorithm (RFC 8305) for outgoing TCP connections.
+            When enabled, mitmproxy races IPv6 and IPv4 connections with a 250ms delay,
+            using whichever succeeds first. This avoids long timeouts when one address
+            family is non-functional. Disable if you need strict control over address
+            family selection.
+            """,
+        )
+
         self.update(**kwargs)

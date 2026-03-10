@@ -72,6 +72,39 @@ async def test_open_connection(result, monkeypatch):
 
     assert server_disconnected.called == (result == "success")
 
+    if result == "success":
+        asyncio.open_connection.assert_called_once_with(
+            "server",
+            1234,
+            local_addr=None,
+            happy_eyeballs_delay=0.25,
+        )
+
+
+async def test_happy_eyeballs_disabled(monkeypatch):
+    handler = MockConnectionHandler()
+    handler.layer.context.options.happy_eyeballs = False
+
+    monkeypatch.setattr(
+        asyncio,
+        "open_connection",
+        mock.AsyncMock(return_value=(mock.MagicMock(), mock.MagicMock())),
+    )
+    monkeypatch.setattr(
+        MockConnectionHandler, "handle_connection", mock.AsyncMock()
+    )
+
+    await handler.open_connection(
+        commands.OpenConnection(connection=Server(address=("server", 1234)))
+    )
+
+    asyncio.open_connection.assert_called_once_with(
+        "server",
+        1234,
+        local_addr=None,
+        happy_eyeballs_delay=None,
+    )
+
 
 async def test_no_reentrancy(capsys):
     class ReentrancyTestLayer(layer.Layer):
